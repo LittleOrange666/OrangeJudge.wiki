@@ -1,0 +1,77 @@
+# 語言管理
+
+OrangeJudge 支援的程式語言完全由 `langs/` 資料夾決定。這個資料夾以唯讀方式掛進 `judge_backend` 與 `judge_server`，後端啟動時讀取其中所有 `*.json`，每個 json 內的每個 branch 就是一個可選的語言（例如 `C++17`）。
+
+**新增或修改語言後需重啟服務。**
+
+## 使用 OrangeJudgeLangs 安裝語言
+
+[OrangeJudgeLangs](https://github.com/LittleOrange666/OrangeJudgeLangs) 提供：
+
+- `langs/`：預設語言設定（C99/C11/C17、C++11/14/17/20、PlainText），使用評測伺服器映像檔內建的 gcc/g++
+- 安裝腳本：在 `littleorange666/builder` 容器內下載並編譯語言環境，輸出到 `./langs/<語言>/`，並產生對應的 json
+
+| 腳本 | 語言 | 來源 |
+|---|---|---|
+| `python.py` | CPython 3.x（可選多個版本） | python.org 原始碼編譯 |
+| `pypy.py` | PyPy | pypy.org |
+| `java.py` | Java（多版本） | 預編譯 JDK |
+| `rust.py` | Rust | 官方發行版 |
+
+在部署資料夾（有 `langs/` 的位置）執行，例如：
+
+```bash
+python3 OrangeJudgeLangs/python.py
+```
+
+腳本會列出偵測到的版本，輸入要安裝的版本（逗號分隔）即可。一鍵安裝的 `install.py` 選單中也可以直接選擇 `install <語言>`。腳本需要 `requests`、`beautifulsoup4`、`tqdm` 與 docker。
+
+## 語言設定檔格式
+
+以 `langs/cpp.json` 為例：
+
+```json
+{
+    "name": "C++",
+    "require_compile": true,
+    "source_ext": ".cpp",
+    "exec_name": "{0}",
+    "compile_cmd": ["g++", "-O2", "-w", "-fmax-errors=3", "-lm", "{arg}", "{0}", "-o", "{1}"],
+    "compile_runner_cmd": ["g++", "-O2", "-w", "-fmax-errors=3", "-lm", "{arg}", "{0}", "{2}", "-o", "{3}"],
+    "exec_cmd": ["{0}"],
+    "branches": {
+        "C++11": {"arg": "-std=c++11"},
+        "C++17": {"arg": "-std=c++17"}
+    },
+    "default_branch": "C++17",
+    "seccomp_rule": "c_cpp"
+}
+```
+
+| 欄位 | 必填 | 說明 |
+|---|---|---|
+| `name` | ✓ | 語言名稱 |
+| `require_compile` | ✓ | 是否需要編譯 |
+| `source_ext` | ✓ | 原始碼副檔名（提交的檔案會命名為 `Main` + 副檔名） |
+| `exec_name` | 編譯型 | 編譯產物檔名樣板，`{0}` 為原始碼主檔名 |
+| `compile_cmd` | 編譯型 | 編譯指令，`{0}` 原始碼路徑、`{1}` 產物路徑 |
+| `compile_runner_cmd` | 選填 | 與 Runner（grader）一起編譯的指令：`{0}` 使用者原始碼、`{1}` 使用者產物、`{2}` Runner 原始碼、`{3}` Runner 產物。沒有此欄位的語言無法用在啟用 Runner 的題目 |
+| `exec_cmd` | ✓ | 執行指令，`{0}` 產物路徑、`{1}` 產物主檔名、`{folder}` 產物所在資料夾 |
+| `branches` | ✓ | 各版本；物件內的鍵值可在所有指令樣板中以 `{鍵}` 引用（如 `{arg}`） |
+| `default_branch` | ✓ | 預設版本 |
+| `seccomp_rule` | 選填 | `c_cpp`、`c_cpp_file_io`、`general`（預設）、`golang`、`node`、`none` |
+| `base_name` | 選填 | 量測基準用程式的檔名樣板，預設為 `base_<json 檔名>` |
+| `executables` | 選填 | 此語言用到的執行檔路徑（供評測伺服器使用） |
+
+## 基準資源量測
+
+若 `judge.test_langs` 為 `true`，後端啟動時會對每個語言 branch 編譯並執行 `langs/<json 檔名>/<base_name><source_ext>`（通常是空程式），記錄其 CPU 時間（取 90%）與記憶體。之後評測時回報的時間與記憶體會**扣除這個基準值**，讓直譯式語言的啟動成本不會算到使用者頭上。若基準檔不存在則不扣除。
+
+## 題目層級的語言限制
+
+出題者可以在題目的「語言」分頁中：
+
+- 勾選允許使用的語言（未設定時預設允許）
+- 為每個語言設定時間限制倍率（1–100 的整數）
+
+詳見 [出題指南](Problem-Setting#語言)。

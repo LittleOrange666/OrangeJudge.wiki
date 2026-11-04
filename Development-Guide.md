@@ -153,11 +153,6 @@ flask db upgrade
 - 建立版本時沒有檢查 checker 能否正確檢查測資。
 - 互動題的時間與空間計算未經充分驗證。
 - 驗題時會在解題動態洩漏題目名稱；比賽結束後仍可提問。
-- 生成器群組類型為 `gen`（答案生成器）時，`generate_testcase()` 把答案生成器的輸出寫到了輸入檔（`in_file`）而非答案檔，`gen` 模式目前無法正確產生答案。
-- 比賽批次加入參賽者 `add_participants()` 以 `ext == ".xlsx"` 判斷副檔名，但 `ext` 不含點，`.xlsx` 會被當成 CSV 解析而失敗（舊版 `/admin` 的批次建帳號沒有這個問題）。
-- `GET /api/contest/<cid>/status` 的篩選參數定義為 form 欄位，以 GET 呼叫時無法使用。
-- OrangeJudgeDeployNew 的 `install.py` 寫入 `JUDGE_TOKEN`，後端讀取的是 `JUDGE_SERVER_TOKEN`。
-- 新版前端的「建立使用者」分頁尚未實作，修改使用者權限也只能使用舊版 `/admin`。
 
 **安全性**
 

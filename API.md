@@ -158,6 +158,9 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | PUT | `/config` | 儲存系統設定：`config`（JSON），重啟後生效 | root |
 | POST | `/stop` | 關閉伺服器 | root |
 | GET | `/users` | 使用者列表，可用 `username` 模糊搜尋，分頁 | root |
+| PUT | `/users` | 修改使用者：`username`、`display_name`，選填 `password`（空字串為不修改）、`permissions`（`;` 分隔，只套用 `admin`、`make_problems`） | root |
+| POST | `/users/parse` | 解析 `file`（csv/xlsx），回傳可建立的 `users` 與已存在的 `existed`，不會建立帳號 | root |
+| POST | `/users` | 批次建立：`users`（JSON，`[[username, password, email?, display_name?], ...]`），回傳 `created` 數量 | root |
 | GET | `/log/<log_id>` | 查看錯誤 log | admin |
 
 ## 範例：用腳本提交並等待結果

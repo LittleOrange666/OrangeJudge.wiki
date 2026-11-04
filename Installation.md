@@ -94,7 +94,7 @@ docker-compose up -d
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST` | 四個都設定且沒有設定 MySQL 時使用 PostgreSQL |
 | （都沒設定） | 使用 SQLite：`data/data.sqlite` |
 | `FLASK_SECRET_KEY` | 保護登入 session 的 secret。未設定時每次啟動隨機產生，**重啟後所有人都會被登出** |
-| `JUDGE_SERVER_TOKEN` | 與評測伺服器溝通用的 token，未設定時自動產生並存在 `data/TOKEN` |
+| `JUDGE_SERVER_TOKEN` | 與評測伺服器溝通用的 token，未設定時自動產生並存在 `data/TOKEN`。也接受 `JUDGE_TOKEN` 作為別名 |
 
 ### judge_frontend
 
@@ -113,7 +113,7 @@ docker-compose up -d
 - FLASK_SECRET_KEY=your_secret
 ```
 
-> 注意：目前 OrangeJudgeDeployNew 的 `install.py` 寫入的變數名是 `JUDGE_TOKEN`，而後端讀取的是 `JUDGE_SERVER_TOKEN`。若要固定 token，請確認後端的變數名為 `JUDGE_SERVER_TOKEN`。
+> OrangeJudgeDeployNew 的 `install.py` 寫入的變數名是 `JUDGE_TOKEN`，後端同樣接受（`JUDGE_SERVER_TOKEN` 優先）。
 
 ## 首次登入
 

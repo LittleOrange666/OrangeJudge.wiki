@@ -14,7 +14,7 @@ OrangeJudge 以 Docker 映像檔發佈，建議透過 docker compose 部署。�
 | `judge_backend` | `littleorange666/orange_judge` | Flask 後端（gunicorn），提供 API 與舊版網頁 | `8080`（有前端時通常映射為 `8081`） |
 | `judge_server` | `littleorange666/judge_server` | 沙盒評測伺服器（[OrangeJudge_Judger](https://github.com/LittleOrange666/OrangeJudge_Judger)） | `9132 → 8000`（測試用，可關閉） |
 | `judge_mariadb` | `mariadb:11.8` | 資料庫 | `3306`（管理用，可關閉） |
-| `judge_redis` | `redis:4.0-alpine` | Session、頻率限制、提交進度推播 | 不對外 |
+| `judge_redis` | `redis:8.8-alpine` | Session、頻率限制、提交進度推播 | 不對外 |
 
 沙盒目錄 `sandbox` 以 named volume 在 `judge_backend` 與 `judge_server` 間共用；語言環境資料夾 `./langs` 以唯讀方式同時掛進兩者。
 
@@ -66,6 +66,8 @@ python3 update.py
 `update.py` 會向 Docker Hub 查詢 `orange_judge`、`judge_server`、`judge_frontend` 三個映像檔的最新 tag，若與 `docker-compose.yml` 不同就更新 image 與 `ORANGEJUDGE_VERSION` 環境變數，然後執行 `docker compose up -d`。
 
 > `install.py` 下載的是 repo 內的 `docker-compose.yml`，版本可能不是最新，安裝後可以再跑一次 `update.py`。
+
+> **Redis 版本**：`update.py` 只會更新 OrangeJudge 自己的三個映像檔。舊的 compose 檔若還是 `redis:4.0-alpine`，搭配新版後端（redis-py 8 以上預設使用 RESP3）會出現 `unknown command 'HELLO'` 錯誤，請手動把 `judge_redis` 的 image 改成 `redis:8.8-alpine`（或 7.2 以上的版本）。新版 Redis 可以直接讀取舊的 `data/redis` 資料。
 
 ## 方法二：手動安裝
 

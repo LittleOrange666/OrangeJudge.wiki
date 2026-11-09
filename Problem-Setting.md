@@ -139,6 +139,28 @@ int main(int argc, char* argv[]) {
 }
 ```
 
+範例（Python，N 個程式串成一條鏈：輸入交給第 0 個，第 i 個的回答交給第 i+1 個，最後一個的回答寫入輸出檔）：
+
+```python
+import sys
+# 注意：Python 的 sys.argv[0] 是程式本身，參數從 sys.argv[1] 開始
+fin = open(sys.argv[1])            # 測資輸入
+fout = open(sys.argv[2], "w")      # 輸出檔（之後交給 checker）
+n = (len(sys.argv) - 3) // 2
+frm, to = [], []
+for i in range(n):
+    frm.append(open(sys.argv[3 + 2 * i]))          # from_i：先開
+    to.append(open(sys.argv[4 + 2 * i], "w"))      # to_i：後開
+x = fin.readline().strip()
+for i in range(n):
+    to[i].write(x + "\n")
+    to[i].flush()                  # 一定要 flush，否則對方讀不到而互相等待（TLE）
+    x = frm[i].readline().strip()
+fout.write(x + "\n")
+```
+
+N = 1 時 interactor **不會**收到 FIFO 參數，而是直接用 stdin/stdout 與使用者程式溝通（`sys.argv[1]`、`sys.argv[2]` 仍是輸入檔與輸出檔），同樣記得 `print(..., flush=True)`。
+
 ### Output Only（CMS OutputOnly）
 
 將題目類型設為「只提交輸出」後：

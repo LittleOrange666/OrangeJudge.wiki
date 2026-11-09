@@ -101,9 +101,51 @@ Checker 的結束碼決定結果：
 
 另外，若 checker 的 stderr 以 `partially correct` 開頭，則以**結束碼作為分數**。分數以「滿分 100」為基準計算（見 [子任務與計分](#子任務群組與計分)）。
 
-### Interactor（互動題）
+### 題目類型
 
-勾選啟用並選擇 interactor 檔案後，題目變成互動題：使用者程式的 stdin/stdout 會與 interactor 相連。interactor 的 stdin 會讀到測資輸入檔，輸出寫到輸出檔，之後再交給 checker 判定。interactor 以非 0 結束碼結束時判為 WA，並以 interactor 的 stderr 作為訊息。
+參考 [CMS 的 task types](https://cms.readthedocs.io/en/latest/Task%20types.html)，題目有三種類型（在「裁判」分頁的「題目類型」設定）：
+
+| 類型 | 說明 |
+|---|---|
+| 一般（Batch） | 使用者程式讀 stdin、寫 stdout，再交給 checker 判定 |
+| 互動（Communication） | 使用者程式與 interactor（CMS 的 manager）溝通，可設定同時執行 N 個使用者程式 |
+| 只提交輸出（Output Only） | 選手下載所有輸入檔，自行產生輸出後上傳，以 checker 判定 |
+
+### Interactor（互動題，CMS Communication）
+
+選擇 interactor 檔案並將題目類型設為「互動」後，題目變成互動題。interactor 以 `interactor <輸入檔> <輸出檔> ...` 執行，輸出檔之後再交給 checker 判定。interactor 以非 0 結束碼結束時判為 WA，並以 interactor 的 stderr 作為訊息。
+
+**N = 1（預設）**：與以往相同（testlib 的 `registerInteraction` 可直接使用），使用者程式的 stdin/stdout 與 interactor 的 stdout/stdin 相連。
+
+**N > 1**：同時執行 N 份使用者程式，對第 i 個程式（0-based）建立一對 FIFO：
+- interactor 以 `interactor <輸入檔> <輸出檔> from_0 to_0 from_1 to_1 ... from_{N-1} to_{N-1}` 執行，stdin/stdout 為 `/dev/null`。`from_i` 是由使用者程式送往 interactor 的管線，`to_i` 是由 interactor 送往使用者程式的管線。
+- interactor **必須對每一對依序先開啟 `from_i`（讀）、再開啟 `to_i`（寫）**，否則會卡死直到逾時。
+- 第 i 個使用者程式以 `<執行指令> i` 執行（多一個參數為自己的編號），透過 stdin/stdout 與 interactor 溝通。
+- 時間限制套用在**所有使用者程式 CPU 時間的總和**（與 CMS 相同），記憶體取最大值；每個程式各自也受時間/記憶體限制。
+- 若使用 testlib，請呼叫 `registerInteraction(3, argv)`（只把前兩個參數交給 testlib），再自行以 `argv[3]` 起開啟 FIFO。
+
+範例（C++，N 個程式各回傳一個數字，interactor 加總）：
+
+```cpp
+int main(int argc, char* argv[]) {
+    registerInteraction(3, argv);
+    int n = (argc - 3) / 2;
+    std::vector<FILE*> fin(n), fout(n);
+    for (int i = 0; i < n; i++) {
+        fin[i] = fopen(argv[3 + 2 * i], "r");   // from_i：先開
+        fout[i] = fopen(argv[4 + 2 * i], "w");  // to_i：後開
+    }
+    // ... 與各程式溝通，最後將結果寫入 tout 並以 quitf 結束
+}
+```
+
+### Output Only（CMS OutputOnly）
+
+將題目類型設為「只提交輸出」後：
+- 所有測資（手動 + 生成，依群組排序）以 1 開始編號 k；建立版本時會把輸入打包成 `input_<k>.txt` 的 zip，選手可在題目頁面下載（`GET /api/problem/<pid>/inputs`）。
+- 選手上傳 `output_<k>.txt`（可多選），或包含這些檔案的 zip。**沒有上傳的測資會沿用同一使用者在同一題（同一比賽）上一次提交的輸出**（與 CMS 相同）；都沒有則該筆判 WA。
+- 每筆以 `checker <in> <out> <ans>` 判定，不計時間與記憶體；語言設定、Runner、codechecker 不適用。
+- 單次提交的輸出檔總大小上限為 64 MB。
 
 ### Runner（grader）
 

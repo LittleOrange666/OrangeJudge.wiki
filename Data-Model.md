@@ -91,7 +91,7 @@ OrangeJudge 的資料分成三處：
 
 ### `ProblemInfo`
 
-主要欄位：`name`、`timelimit`（ms，字串）、`memorylimit`（MB，字串）、`testcases` / `testcases_gen`（`Testcase` 列表）、`users`（擁有者）、`statement`（`Statement`）、`files`（`ProgramFile`：檔名+語言）、`checker_source`（`ProgramPtr`：`my`/`default` + 檔名）、`checker`（`ExecPtr`：編譯後檔名+語言）、`is_interact` / `interactor_source` / `interactor`、`codechecker_source` / `codechecker` / `codechecker_mode`、`groups`（`TestcaseGroup`：score、rule、dependency）、`manual_samples`、`languages`、`language_multipliers`、`public_testcase`、`public_checker`、`gen_groups`（`GenGroup`）、`runner_enabled` / `runner_source`、`library`、`default_code`、`versions`（`ProblemVersion`）、`top_score`（固定 100）、`ac_info`。
+主要欄位：`name`、`timelimit`（ms，字串）、`memorylimit`（MB，字串）、`testcases` / `testcases_gen`（`Testcase` 列表）、`users`（擁有者）、`statement`（`Statement`）、`files`（`ProgramFile`：檔名+語言）、`checker_source`（`ProgramPtr`：`my`/`default` + 檔名）、`checker`（`ExecPtr`：編譯後檔名+語言）、`is_interact` / `interact_num`（互動程式數量 N）/ `interactor_source` / `interactor`、`output_only`（Output Only 題）、`codechecker_source` / `codechecker` / `codechecker_mode`、`groups`（`TestcaseGroup`：score、rule、dependency）、`manual_samples`、`languages`、`language_multipliers`、`public_testcase`、`public_checker`、`gen_groups`（`GenGroup`）、`runner_enabled` / `runner_source`、`library`、`default_code`、`versions`（`ProblemVersion`）、`top_score`（固定 100）、`ac_info`。
 
 ### `ContestData`
 

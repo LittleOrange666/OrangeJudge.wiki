@@ -51,7 +51,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | GET | `/login` | 查詢登入狀態 | — |
 | POST | `/login` | 登入（`username`+`password`，或 `api-key`），建立 session | — |
 | DELETE | `/login` | 登出 | 登入 |
-| POST | `/submission` | 提交：`lang`、`code`、`pid`，選填 `cid`。`pid=test` 為自測，另帶 `input` | 登入 |
+| POST | `/submission` | 提交：`lang`、`code`、`pid`，選填 `cid`。`pid=test` 為自測，另帶 `input`。Output Only 題改為上傳 `outputs`（可重複，`output_<k>.txt` 或其 zip），不需 `lang`/`code` | 登入 |
 | GET | `/submission?submission_id=` | 提交詳細結果 | 本人/管理者 |
 | GET | `/submission/wait?submission_id=` | SSE 串流，評測有進度時推送 `progress`，完成時推送 `completed` | 本人/管理者 |
 | GET | `/status` | 解題動態，可篩選 `user`、`pid`、`result`、`lang`，分頁 | — |
@@ -81,6 +81,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | POST | `` | 建立題目：`name`，選填 `pid`、`zip_file`（本系統格式，會自動匯入並發布） | 出題者 |
 | GET | `/<pid>` | 題目內容（題敘、限制、可用語言等） | — |
 | GET | `/<pid>/file/<filename>` | 下載公開檔案，比賽中帶 `cid` | — |
+| GET | `/<pid>/inputs` | Output Only 題：下載所有輸入（`input_<k>.txt` 的 zip），比賽中帶 `cid` | — |
 | GET | `/<pid>/manage` | 題目完整管理資訊 | 擁有者/管理者 |
 | GET | `/<pid>/manage/preview?type=&name=` | 預覽/下載：`type` 為 `statement`、`public_file`、`file`、`testcases`、`testcases_gen` | 擁有者/管理者 |
 
@@ -98,7 +99,8 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | POST | `/file/private` | 上傳題目檔案 `files`，或以 `filename` 建立空檔 |
 | PUT / DELETE | `/file/private` | 儲存檔案內容 `filename`、`content`、`type`(語言) / 刪除 `filename` |
 | PUT | `/checker` | `checker_type`(my/default)、`my_checker` 或 `default_checker` |
-| PUT | `/interactor` | `my_interactor`、`enable_interactor`(on/off) |
+| PUT | `/problem_type` | 題目類型 `problem_type`(batch/communication/output_only)，選填 `interact_num` |
+| PUT | `/interactor` | `my_interactor`、`enable_interactor`(on/off)，選填 `interact_num`（互動程式數量 N，1–64） |
 | PUT | `/codechecker` | `my_codechecker`、`codechecker_mode`(disabled/public/private) |
 | PUT | `/runner` | `enable_runner`(on/off)、`my_runner_<語言>` |
 | PUT | `/sample` | 預設程式碼：`my_sample_<語言>` |

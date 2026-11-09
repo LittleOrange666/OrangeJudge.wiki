@@ -12,6 +12,7 @@
 | `POST /call` | `judge.call()` | 以指定使用者執行一般指令（編譯、checker、generator、chmod…），回傳 `[stdout, stderr, return_code]`；逾時時回傳碼為 `777777` 且 stdout/stderr 為 `TLE` |
 | `POST /judge` | `judge.run()` | 在資源限制與 seccomp 下執行受測程式，回傳 `Result`（cpu_time、real_time、memory、signal、exit_code、result…） |
 | `POST /interact_judge` | `judge.interact_run()` | 同時執行受測程式與 interactor 並接通管線，回傳 `InteractResult` |
+| `POST /communicate_judge` | `judge.communicate_run()` | 互動題 N > 1：建立 N 對 FIFO，同時執行 interactor 與 N 份受測程式（第 i 份帶參數 `i`），回傳 `CommunicateResult`（`results` 列表 + `interact_result`） |
 | `GET /health_check` | — | compose healthcheck 用 |
 
 ### Lazy 指令
@@ -63,7 +64,8 @@
 8. **逐筆執行**：
    - 依賴群組得 0 分 → 本群組標記 SKIP；`min` 群組已經 0 分 → 跳過此筆。
    - `just_pretest` 且此筆非 pretest → 記為 PASS 並給滿分（不執行）。
-   - 執行受測程式（互動題用 `interact_run`），依結果判 JE / TLE / MLE / OLE（exit 153 或 signal 25） / RF（signal 31）/ RE。
+   - Output Only 題：不執行程式，直接取提交的 `outputs/output_<k>.txt`（k = 序號 + 1）交給 checker；沒有該檔則判 WA。
+   - 執行受測程式（互動題用 `Environment.communicate_run`：N = 1 時走 `interact_run`，N > 1 時走 `communicate_run` 並合併結果：時間取所有程式 CPU 時間總和、記憶體取最大值，總和超過時限判 TLE），依結果判 JE / TLE / MLE / OLE（exit 153 或 signal 25） / RF（signal 31）/ RE。
    - 正常結束時：時間 = `cpu_time − base_time`、記憶體 = `memory − base_memory`（KB），然後以 `judge` 身分執行 `checker <in> <out> <ans>`，依結束碼與 stderr 換算結果與分數（見 [出題指南](Problem-Setting#checker)）。
    - 若 codechecker 分數未滿，測資分數按比例縮放。
    - 每筆的輸入、輸出、答案以截斷後的版本存到 `data/submissions/<id>/testcases/<i>.in/.out/.ans` 供結果頁顯示。

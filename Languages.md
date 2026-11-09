@@ -17,6 +17,9 @@ OrangeJudge 支援的程式語言完全由 `langs/` 資料夾決定。這個資�
 | `pypy.py` | PyPy | pypy.org |
 | `java.py` | Java（多版本） | 預編譯 JDK |
 | `rust.py` | Rust | 官方發行版 |
+| `go.py` | Go（多版本） | go.dev 預編譯版 |
+| `javascript.py` | JavaScript（Node.js，多版本） | nodejs.org 預編譯版 |
+| `typescript.py` | TypeScript（多版本） | npm 上的 typescript + @types/node，以已安裝的 Node.js 執行 |
 
 在部署資料夾（有 `langs/` 的位置）執行，例如：
 
@@ -24,7 +27,7 @@ OrangeJudge 支援的程式語言完全由 `langs/` 資料夾決定。這個資�
 python3 OrangeJudgeLangs/python.py
 ```
 
-腳本會列出偵測到的版本，輸入要安裝的版本（逗號分隔）即可。一鍵安裝的 `install.py` 選單中也可以直接選擇 `install <語言>`。腳本需要 `requests`、`beautifulsoup4`、`tqdm` 與 docker。
+腳本會列出偵測到的版本，輸入要安裝的版本（逗號分隔）即可；重複執行會保留先前安裝的版本。一鍵安裝的 `install.py` 選單中也可以直接選擇 `install <語言>`。腳本需要 `requests`、`beautifulsoup4`、`tqdm`，`python.py` 與 `rust.py` 另外需要 docker。
 
 ## 語言設定檔格式
 
@@ -59,9 +62,10 @@ python3 OrangeJudgeLangs/python.py
 | `exec_cmd` | ✓ | 執行指令，`{0}` 產物路徑、`{1}` 產物主檔名、`{folder}` 產物所在資料夾 |
 | `branches` | ✓ | 各版本；物件內的鍵值可在所有指令樣板中以 `{鍵}` 引用（如 `{arg}`） |
 | `default_branch` | ✓ | 預設版本 |
-| `seccomp_rule` | 選填 | `c_cpp`、`c_cpp_file_io`、`general`（預設）、`golang`、`node`、`none` |
+| `seccomp_rule` | 選填 | `c_cpp`、`c_cpp_file_io`、`general`（預設）、`golang`、`node`、`runtime`、`none`。`runtime` 允許多執行緒，但建立子程序、執行其他程式、socket、寫檔、對其他程序送 signal 都會回傳錯誤，OrangeJudgeLangs 安裝的語言都使用它；`golang`、`node` 擋不住經由 `clone3` 建立的子程序，不建議再使用 |
 | `base_name` | 選填 | 量測基準用程式的檔名樣板，預設為 `base_<json 檔名>` |
 | `executables` | 選填 | 此語言用到的執行檔路徑（供評測伺服器使用） |
+| `memory_limit_check_only` | 選填 | 設為 `true` 時不以 `RLIMIT_AS`（2 × 記憶體限制）限制位址空間，改為比較實際使用量（RSS），位址空間上限放寬為 2 × 記憶體限制 + 4GB。Go、Node.js、JVM 等啟動時會預留大量虛擬記憶體的執行環境需要開啟 |
 
 ## 基準資源量測
 

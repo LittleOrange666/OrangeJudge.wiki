@@ -128,7 +128,7 @@ Checker 的結束碼決定結果：
 - interactor 以 `interactor <輸入檔> <輸出檔> from_0 to_0 from_1 to_1 ... from_{N-1} to_{N-1}` 執行，stdin/stdout 為 `/dev/null`。`from_i` 是由使用者程式送往 interactor 的管線，`to_i` 是由 interactor 送往使用者程式的管線。
 - interactor **必須對每一對依序先開啟 `from_i`（讀）、再開啟 `to_i`（寫）**，否則會卡死直到逾時。
 - 第 i 個使用者程式以 `<執行指令> i` 執行（多一個參數為自己的編號），透過 stdin/stdout 與 interactor 溝通。
-- 時間限制套用在**所有使用者程式 CPU 時間的總和**（與 CMS 相同），記憶體取最大值；每個程式各自也受時間/記憶體限制。
+- 時間限制套用在**所有使用者程式 CPU 時間的總和**（與 CMS 相同）；每個程式各自也受時間/記憶體限制。顯示的記憶體用量是所有使用者程式的總和（同 CMS），但記憶體限制只檢查單一程式。
 - 若使用 testlib，請呼叫 `registerInteraction(3, argv)`（只把前兩個參數交給 testlib），再自行以 `argv[3]` 起開啟 FIFO。
 
 範例（C++，N 個程式各回傳一個數字，interactor 加總）：
@@ -248,9 +248,10 @@ N = 1 時 interactor **不會**收到 FIFO 參數，而是直接用 stdin/stdout
 
 1. 編譯 checker（以及 interactor、codechecker）
 2. 若有生成器，產生測資
-3. 把編輯中的題目完整複製成正式版本
+3. 驗證 checker：把每筆測資的答案檔當成選手輸出，以 `checker <in> <ans> <ans>` 執行（同 Polygon）。只要有一筆不是滿分 OK（WA、PE、部分分、FAIL、逾時，或缺少輸入/答案檔），版本就建立失敗，log 會列出被拒絕的測資與 checker 訊息。互動題（非 output-only）的 checker 讀的是 interactor 的輸出，因此略過這一步。
+4. 把編輯中的題目完整複製成正式版本
 
-失敗時（例如 checker 編譯錯誤、檔案不存在），可以在頁面上的 log 看到原因。版本歷史會列出所有發佈過的版本。
+失敗時（例如 checker 編譯錯誤、檔案不存在、checker 不接受答案），可以在頁面上的 log 看到原因，「背景操作紀錄」分頁保留每次的完整 log。版本歷史會列出所有發佈過的版本。
 
 ## 匯出與匯入
 

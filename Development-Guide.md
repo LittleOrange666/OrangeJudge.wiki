@@ -171,7 +171,12 @@ flask db upgrade
 
 （`tools/set_env.sh` 可設定開發用 MySQL 的環境變數並開一個 shell。）
 
-注意：`orange_judge` 映像不包含 `migrations/`，正式部署啟動時只執行 `db.create_all()`（建立不存在的表，不修改既有欄位），所以 migration 不會套用到已存在的正式資料庫；需要修改既有欄位時，要另外處理正式環境的資料庫。
+`orange_judge` 映像包含 `migrations/`，`main.py` 啟動時會先呼叫 `datas.upgrade_schema()` 把資料庫升級到最新 migration，再執行 `db.create_all()`：
+
+- 空資料庫：依序套用全部 migration。
+- 沒有 `alembic_version` 表的舊資料庫（以前只靠 `create_all()` 建立）：先 stamp 成 `datas.LEGACY_BASELINE_REVISION`（自動升級機制加入前的最後一個 revision），再往後升級；如果已經有最新的欄位，就直接 stamp 成 head。
+
+新增 migration 後不需要手動處理正式環境，但 migration 必須在 SQLite 與 MariaDB 都能執行。`tests/test_datas.py` 的升級測試預設只跑 SQLite；設定 `ORANGEJUDGE_TEST_MYSQL_URL`（指向一個可清空的測試資料庫，例如 `mysql+pymysql://root:pw@localhost:3399/migtest`）時，也會在 MariaDB 上跑。
 
 ### 撰寫與資料庫互動的背景程式
 
@@ -201,14 +206,13 @@ flask db upgrade
 - 建立版本時沒有檢查 checker 能否正確檢查測資。
 - 互動題的時間與空間計算：E2E 已涵蓋 TLE、MLE 與 communication 的 CPU 時間總和，但記憶體只取各程式的最大值，尚未與 CMS 的行為詳細比對。
 - judge_server 的 `cpu_time` 只計 user time，大量系統呼叫的程式 CPU 時間會被低估（上游 QingdaoU Judger 的行為）。
-- 驗題時會在解題動態洩漏題目名稱；比賽結束後仍可提問。
 
 **安全性**
 
 - 出題者可能可以進行 XSS（題敘 HTML 過濾不完整）。
 - 缺乏 DoS 防護（重要）。
-- 許多輸入缺乏長度限制（檔名、檔案大小、各種名稱、密碼…），各項操作也應限制時限。
-- 密碼以未加鹽的 SHA-256 儲存。
+- 各項操作應限制時限；帳號、名稱、出題檔名已有長度限制（`constants.py`），其他輸入（題敘、程式碼以外的文字欄位）只受請求大小上限約束。
+- gunicorn 使用 sync worker，`/api/submission/wait`（SSE）會佔住 worker 直到評測完成，同時等待的人數達到 worker 數就會卡住整個網站。
 
 **尚未實作**
 

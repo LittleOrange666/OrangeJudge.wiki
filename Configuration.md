@@ -32,6 +32,9 @@
 | `limits` | `["30 per 30 second", "3 per 1 second"]` | 全域請求頻率限制（每個 IP） |
 | `file_limit` | `30 per 5 second` | 檔案下載頻率限制 |
 | `admin_fast` | `false` | 管理員是否無視請求頻率限制 |
+| `login_limit` | `10 per minute` | 密碼登入的頻率限制（每個 IP，登入頁與 `/api/login` 共用） |
+| `max_request_size` | `512` | 單次請求大小上限（MB），超過回 413；重啟後生效 |
+| `max_unzipped_size` | `2048` | 上傳 zip（測資、題目匯入、Polygon 匯入）解壓後的總大小上限（MB） |
 | `server_name` | `OrangeJudge` | 伺服器名稱（顯示於頁面） |
 
 ### `judge`：評測系統設定

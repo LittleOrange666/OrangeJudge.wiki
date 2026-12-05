@@ -26,7 +26,8 @@ OrangeJudge 的資料分成三處：
 | `username` | 唯一，小寫 |
 | `display_name` | 顯示名稱 |
 | `email` | 唯一 |
-| `password_sha256_hex` | 密碼 SHA-256 |
+| `password_sha256_hex` | 舊版未加鹽的密碼 SHA-256；改用 `password_hash` 後清空 |
+| `password_hash` | 加鹽的密碼雜湊（werkzeug 格式，scrypt）；舊帳號在下次登入時自動升級 |
 | `permissions` | `;` 分隔的權限代號（`root`、`admin`、`make_problems`） |
 | `api_key` | API key 的 SHA-256（可為空） |
 | `owner_id` | 保留欄位 |

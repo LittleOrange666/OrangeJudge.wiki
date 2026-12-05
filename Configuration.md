@@ -28,6 +28,7 @@
 |---|---|---|
 | `port` | `8080` | 後端監聽的連接埠 |
 | `workers` | `4` | gunicorn worker 數量 |
+| `threads` | `16` | 每個 worker 的執行緒數（gthread）；每條 SSE 串流佔一條 |
 | `timeout` | `120` | gunicorn 逾時秒數 |
 | `limits` | `["30 per 30 second", "3 per 1 second"]` | 全域請求頻率限制（每個 IP） |
 | `file_limit` | `30 per 5 second` | 檔案下載頻率限制 |

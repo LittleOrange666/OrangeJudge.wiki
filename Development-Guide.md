@@ -212,7 +212,6 @@ flask db upgrade
 - 出題者可能可以進行 XSS（題敘 HTML 過濾不完整）。
 - 缺乏 DoS 防護（重要）。
 - 各項操作應限制時限；帳號、名稱、出題檔名已有長度限制（`constants.py`），其他輸入（題敘、程式碼以外的文字欄位）只受請求大小上限約束。
-- gunicorn 使用 sync worker，`/api/submission/wait`（SSE）會佔住 worker 直到評測完成，同時等待的人數達到 worker 數就會卡住整個網站。
 
 **尚未實作**
 

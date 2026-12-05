@@ -58,7 +58,7 @@
    - `tasks.init()`：把上次未完成（running）的提交放回佇列，啟動佇列接收執行緒
    - `contests.init()`：啟動比賽狀態 worker（`multiprocessing.Process`）
    - `problemsetting.init()`：啟動出題背景工作 worker（`multiprocessing.Process`）
-7. 以 gunicorn `StandaloneApplication` 啟動，綁定 `[::]:<server.port>`，worker 數 `server.workers`。
+7. 以 gunicorn `StandaloneApplication` 啟動（`main.gunicorn_options()`），綁定 `[::]:<server.port>`，使用 gthread worker：`server.workers` 個行程，每個 `server.threads` 條執行緒。SSE 等長時間請求只佔一條執行緒。
 
 > 注意：評測佇列執行緒、比賽 worker、出題 worker 都是在 gunicorn fork worker **之前**於主行程啟動的，因此它們各只有一份；而 HTTP 請求則由多個 gunicorn worker（fork 出來的子行程）處理。跨行程共享的狀態只能透過：
 > - 資料庫、Redis、檔案系統；或

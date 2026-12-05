@@ -190,6 +190,39 @@ N = 1 時 interactor **不會**收到 FIFO 參數，而是直接用 stdin/stdout
 - `public`：codechecker 的 stdout 會顯示給提交者
 - `private`：只有擁有者/管理者看得到
 
+### 自訂 summary
+
+在「裁判」分頁選擇一個題目檔案作為 summary 程式（作法參考 TIOJ）。建立版本時會編譯它，評測時在所有測資跑完後執行一次，由它決定最終的結果與分數。只執行預測測試（pretest）或編譯錯誤的提交不會執行 summary。
+
+呼叫方式為 `summary <meta.json>`，以 judge 使用者執行，最多 10 秒。`meta.json` 的內容：
+
+```json
+{
+  "problem": "1001", "submission_id": 42, "username": "alice", "language": "C++17",
+  "source_file": "/sandbox/.../a.cpp",
+  "top_score": 100, "default_verdict": "WA", "default_score": 40.0,
+  "testcases": [
+    {"index": 1, "group": "sub1", "verdict": "OK", "score": 100, "time": 12, "memory": 3, "message": "ok", "sample": true},
+    {"index": 2, "group": "sub2", "verdict": "SKIP", "score": 0, "time": 0, "memory": 0, "message": "Skipped", "sample": false}
+  ],
+  "groups": {"sub1": {"score": 40, "rule": "min", "dependency": [], "verdict": "OK", "gained_score": 40.0}}
+}
+```
+
+- `default_verdict` / `default_score`：不使用 summary 時的結果（依一般子任務規則計算）。
+- 每筆測資的 `score` 以 `top_score`（滿分 100）為基準，`time` 是毫秒、`memory` 是 KB，`verdict` 為 OK、WA、TLE、SKIP 等。
+- `source_file` 是選手原始碼在沙盒內的路徑，judge 使用者可讀。
+
+summary 要在 stdout 輸出一個 JSON 物件，三個欄位都可省略，省略時沿用預設值：
+
+| 欄位 | 說明 |
+|---|---|
+| `verdict` | 最終結果：OK、PARTIAL、WA、TLE、MLE、RE、RF、PE、OLE。OK 但分數未滿分時改為 PARTIAL，PARTIAL 但滿分時改為 OK |
+| `score` | 最終分數，以滿分 100 為基準，超出 0～100 的值會被截斷 |
+| `message` | 顯示在提交結果頁的訊息（最多 10000 字元） |
+
+summary 結束碼不為 0、逾時、輸出不是 JSON，或欄位格式不對時，提交會判為 Judge Error（錯誤原因寫在錯誤紀錄裡，管理者可在提交頁打開），修好 summary 並發布新版本後重新評測即可。summary 編譯錯誤時，建立版本會失敗。
+
 ### Library
 
 選擇題目檔案中的檔案作為 library，評測時會被放進使用者程式的編譯目錄（例如提供標頭檔給使用者 `#include`）。
@@ -246,7 +279,7 @@ N = 1 時 interactor **不會**收到 FIFO 參數，而是直接用 stdin/stdout
 
 輸入版本說明後建立版本。背景工作會依序：
 
-1. 編譯 checker（以及 interactor、codechecker）
+1. 編譯 checker（以及 interactor、codechecker、summary）
 2. 若有生成器，產生測資
 3. 驗證 checker：把每筆測資的答案檔當成選手輸出，以 `checker <in> <ans> <ans>` 執行（同 Polygon）。只要有一筆不是滿分 OK（WA、PE、部分分、FAIL、逾時，或缺少輸入/答案檔），版本就建立失敗，log 會列出被拒絕的測資與 checker 訊息。互動題（非 output-only）的 checker 讀的是 interactor 的輸出，因此略過這一步。
 4. 把編輯中的題目完整複製成正式版本

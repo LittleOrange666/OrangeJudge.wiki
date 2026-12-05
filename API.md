@@ -116,10 +116,25 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | POST | `/generate` | 立即產生測資（背景） |
 | POST | `/generate/group` | 新增生成器群組：`file1`、`file2`、`group`、`type`(sol/gen)、`mul`、`cmds`（換行分隔） |
 | PUT / DELETE | `/generate/group` | 修改（加 `idx`） / 刪除生成器群組：`idx` |
+| PUT | `/summary` | 自訂 summary：`my_summary`（題目檔案名稱，空字串表示使用預設計分；檔案不存在回 404） |
 | POST | `/version` | 發布新版本：`description`（背景） |
 | PUT | `/import/polygon` | 匯入 Polygon package：`zip_file`（背景） |
 | PUT | `/import/standard` | 匯入本系統格式：`zip_file` |
 | GET | `/export/standard` | 匯出本系統格式 zip |
+
+### 題單（`/api/problem_set`）
+
+題單由管理者建立，把公開題目分類；所有人（包括未登入）都可以瀏覽。題目清單只顯示目前仍公開的題目。
+
+| 方法 | 路徑 | 說明 | 權限 |
+|---|---|---|---|
+| GET | `` | 所有題單：`data` 為 `{id, name, description, problem_count}` 的清單 | 任何人 |
+| POST | `` | 建立題單：`name`（1～120 字）、`description`（最多 5000 字）、`problems`（題目 ID，以空白、逗號或換行分隔，依顯示順序，最多 500 題，重複的只保留第一個）；回傳 `id` | 管理者 |
+| GET | `/<id>` | 題單內容：`problems` 為公開題目 `{pid, name}`；管理者另外拿到 `pids`（存著的完整清單，包括已不公開的題目） | 任何人 |
+| PUT | `/<id>` | 以同樣的欄位整個取代題單 | 管理者 |
+| DELETE | `/<id>` | 刪除題單（題目本身不受影響） | 管理者 |
+
+`problems` 裡有不存在或未公開的題目時回傳 400（`Not public problems: ...`）。
 
 ### 比賽（`/api/contest`）
 

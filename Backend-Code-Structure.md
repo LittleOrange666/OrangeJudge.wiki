@@ -90,6 +90,7 @@ routers/*  ──▶  submitting / problemsetting / contests / login
 | `accounts.py` | `accounts` | `/api/accounts` |
 | `problem.py` | `problem` | `/api/problem` |
 | `actions.py` | `problem_manage` | `/api/problem/<pid>/manage`（全部轉呼叫 `problemsetting.actions`） |
+| `problem_sets.py` | `problem_set` | `/api/problem_set`（題單，直接讀寫 `datas.ProblemSet`） |
 | `contests.py` | `contests` | `/api/contest` |
 | `contest_actions.py` | `contest_manage` | `/api/contest/<cid>/manage`（全部轉呼叫 `contests.actions`） |
 | `admin.py` | `admin` | `/api/admin` |

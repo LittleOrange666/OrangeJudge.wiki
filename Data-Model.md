@@ -84,6 +84,10 @@ OrangeJudge 的資料分成三處：
 
 比賽公告與提問：`title`、`content`、`time`、`user_id`、`contest_id`、`question`（是否為提問）、`reply`、`reply_name`、`public`。
 
+### `problem_sets`（`datas.ProblemSet`）
+
+管理者建立的題單：`name`、`description`（Text）、`problems`（JSON，依顯示順序的 pid 清單）。加入時只接受公開題目；之後被刪除或改成不公開的題目仍留在清單裡，但讀取時會被濾掉（`routers/api/problem_sets.public_problems()`）。
+
 ## JSON 欄位的資料類別（`modules/objs.py`）
 
 所有 JSON 欄位都對應一個 `@my_dataclass` + `metaclass=DataMeta` 的類別。`DataMeta` 會自動產生 `__post_init__`，把 dict/list/str 轉回巢狀 dataclass 與 Enum；`my_dataclass` 會忽略未知的鍵（方便新增/刪除欄位而不破壞舊資料）。存回時用 `objs.as_dict()`（Enum 轉成 value）。ORM 模型以 property 包裝（例如 `Problem.datas` / `Problem.new_datas`、`Submission.results`），setter 會呼叫 `flag_modified` 確保 SQLAlchemy 偵測到變更。
@@ -92,7 +96,7 @@ OrangeJudge 的資料分成三處：
 
 ### `ProblemInfo`
 
-主要欄位：`name`、`timelimit`（ms，字串）、`memorylimit`（MB，字串）、`testcases` / `testcases_gen`（`Testcase` 列表）、`users`（擁有者）、`statement`（`Statement`）、`files`（`ProgramFile`：檔名+語言）、`checker_source`（`ProgramPtr`：`my`/`default` + 檔名）、`checker`（`ExecPtr`：編譯後檔名+語言）、`is_interact` / `interact_num`（互動程式數量 N）/ `interactor_source` / `interactor`、`output_only`（Output Only 題）、`codechecker_source` / `codechecker` / `codechecker_mode`、`groups`（`TestcaseGroup`：score、rule、dependency）、`manual_samples`、`languages`、`language_multipliers`、`public_testcase`、`public_checker`、`gen_groups`（`GenGroup`）、`runner_enabled` / `runner_source`、`library`、`default_code`、`versions`（`ProblemVersion`）、`top_score`（固定 100）、`ac_info`。
+主要欄位：`name`、`timelimit`（ms，字串）、`memorylimit`（MB，字串）、`testcases` / `testcases_gen`（`Testcase` 列表）、`users`（擁有者）、`statement`（`Statement`）、`files`（`ProgramFile`：檔名+語言）、`checker_source`（`ProgramPtr`：`my`/`default` + 檔名）、`checker`（`ExecPtr`：編譯後檔名+語言）、`is_interact` / `interact_num`（互動程式數量 N）/ `interactor_source` / `interactor`、`output_only`（Output Only 題）、`codechecker_source` / `codechecker` / `codechecker_mode`、`groups`（`TestcaseGroup`：score、rule、dependency）、`manual_samples`、`languages`、`language_multipliers`、`public_testcase`、`public_checker`、`gen_groups`（`GenGroup`）、`runner_enabled` / `runner_source`、`library`、`default_code`、`versions`（`ProblemVersion`）、`top_score`（固定 100）、`ac_info`、`summary_source` / `summary`（自訂 summary 程式，空字串表示預設計分）。
 
 ### `ContestData`
 
@@ -100,7 +104,7 @@ OrangeJudge 的資料分成三處：
 
 ### `SubmissionResult`
 
-`results`（每筆 `TestcaseResult`：result、info、time、mem、score、has_output、sample…）、`group_results`（`GroupResult`）、`CE`、`total_score`、`protected`、`codechecker_msg`。
+`results`（每筆 `TestcaseResult`：result、info、time、mem、score、has_output、sample…）、`group_results`（`GroupResult`）、`CE`、`total_score`、`protected`、`codechecker_msg`、`summary_msg`（自訂 summary 的訊息）。
 
 ## 檔案系統配置
 

@@ -61,8 +61,8 @@ tools/run_e2e.sh
 
 - 啟動 `docker-compose-e2e.yml`（compose 專案 `orangejudge-e2e`，不對外開 port，跑完會 `down -v`），裡面有一個全新的 judge_server，以及一個以 root 執行 pytest 的測試容器，兩者共用 sandbox volume。後端必須以 root 執行（沙盒靠 chown / chmod 隔離），所以 E2E 不直接在 WSL 用一般使用者跑。
 - 測試映像以 `orange_judge` 映像為底（`tests/e2e/Dockerfile` 的 `BASE_IMAGE`），只提供依賴套件，程式碼以唯讀方式掛進容器；`tools/requirements.txt` 有改時要換成新的底層映像。judge_server 的版本用 `JUDGE_SERVER_VERSION` 指定，預設值要和 `docker-compose.yml` 一致。
-- 題目透過 API 建立（`make_problem(testcases, general=..., files=..., setup=...)`：`files` 上傳私有檔，`setup` 依序送出 `/problem/<pid>/manage` 底下的設定請求；`expect_failure=True` 時預期建立版本失敗，回傳 `(pid, log)`），建立版本由真的背景 action runner 執行；提交用 `judge_code`（output-only 用 `judge_outputs`）送出後同步評測。
-- 涵蓋：各種結果（AC / WA / TLE / MLE / RE / RF / CE）、special checker、codechecker、runner、library、子任務、output-only、互動題（N = 1 與 communication）。
+- 題目透過 API 建立（`make_problem(testcases, general=..., files=..., setup=...)`：`files` 上傳私有檔，`setup` 依序送出 `/problem/<pid>/manage` 底下的設定請求；`expect_failure=True` 時預期建立版本失敗，回傳 `(pid, log)`），建立版本由真的背景 action runner 執行；提交用 `judge_code`（output-only 用 `judge_outputs`）送出後同步評測；`judge_code(..., expect_je=True)` 預期 Judge Error，回傳錯誤紀錄內容。
+- 涵蓋：各種結果（AC / WA / TLE / MLE / RE / RF / CE）、special checker、建立版本時的 checker 驗證、codechecker、自訂 summary、runner、library、子任務、output-only、互動題（N = 1 與 communication）。
 - 測 CPU 時間的程式要用不經過系統呼叫的忙迴圈（例如輪詢 `CLOCK_MONOTONIC`），不要用 `clock()`：judge_server 只計 user time。
 
 **其他語言**（`tests/e2e/test_languages.py`，沒安裝時略過）：先以 OrangeJudgeLangs 把每個語言的最新版裝到 OneDrive 等同步資料夾以外的地方（約 3GB），再指定 `E2E_LANGS_DIR` 執行，judge_server 與測試容器都會掛這個資料夾到 `/langs`：
@@ -212,8 +212,8 @@ flask db upgrade
 
 **尚未實作**
 
-- problem set、exam
+- exam
 - 更好的編輯器（自動縮排）
 - Polygon 匯入的題敘與附加檔案
 - 標準化計時
-- Two-steps 題型、自訂 summary
+- Two-steps 題型

@@ -45,6 +45,7 @@ src/
 | `/test` | TestView | 自測 |
 | `/status` | StatusView | 解題動態 |
 | `/problems`、`/problem/:pid` | ProblemsView、ProblemView | 題目列表與題目 |
+| `/problem_sets`、`/problem_set/:set_id` | ProblemSetsView、ProblemSetView | 題單列表與題單（管理者可在頁面上新增、編輯、刪除，表單是 `components/ProblemSetForm.vue`） |
 | `/submission/:sub_id` | SubmissionView | 提交結果（SSE 更新） |
 | `/contests`、`/contest/:cid` | ContestsView、ContestView | 比賽 |
 | `/contest/:cid/problem/:pid` | ContestProblemView | 比賽題目 |

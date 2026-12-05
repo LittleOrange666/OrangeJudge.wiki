@@ -72,6 +72,7 @@
    - 每筆的輸入、輸出、答案以截斷後的版本存到 `data/submissions/<id>/testcases/<i>.in/.out/.ans` 供結果頁顯示。
    - 每 `judge.save_period` 筆呼叫一次 `save_result(False)`：寫回資料庫並在 Redis 發佈進度。
 9. **計分**：`avg` 群組取平均；每個群組 `gained_score × group.score / top_score` 加總為 `total_score`。`simple_result`：全部 OK 則 `AC`（或 `pretest passed`），否則為出現過的結果代碼以 `/` 串接 + 分數百分比。
+10. **自訂 summary**（題目有設定、且不是只跑 pretest 時）：`scoring.summary_meta()` 把各測資與群組的結果寫成 `summary_meta.json`，`tasks.run_summary()` 以 judge 使用者執行 summary（10 秒上限），`scoring.summary_verdict()` 解析它在 stdout 輸出的 JSON，取代 `total_score` 與 `simple_result`（`scoring.summary_simple_result()`），訊息存進 `SubmissionResult.summary_msg`。summary 失敗時丟出 `scoring.SummaryError`，由 `runner()` 判為 JE。格式見 [出題指南](Problem-Setting#自訂-summary)。
 10. `save_result(True)`，`runner()` 再發佈 `completed`。
 
 任何未處理的例外都會被 `runner()` 捕捉：提交標記為已完成的 `JE`（`simple_result` 也是 JE，狀態頁看得到），traceback 寫到 `data/logs/<log_uuid>.log`，並推送 `completed` 讓等待中的前端停止等待。`GET /api/submission` 回傳 `je: true`，管理者另外拿到 `log_uid`，前端提交頁會顯示 Judge Error 提示與錯誤紀錄連結。

@@ -133,7 +133,7 @@ class Something(Resource):
 
    會長時間佔用題目的 action 再加上 `@make_important`。
 2. 在 `modules/routers/api/actions.py` 加一個 Resource，呼叫 `do_action(pid, "my_action", parser)`（會處理權限與背景工作檢查）。
-3. 需要在背景執行的工作：寫一個 `@background_actions.bind` 的函式（透過全域 `problem` 操作、用 `log()`/`end()` 回報），在 action 中以 `add_background_action({"action": "...", "pid": dat.pid, ...})` 排入。
+3. 需要在背景執行的工作：寫一個 `@background_actions.bind` 的函式（透過全域 `problem` 操作、用 `log()`/`end()` 回報），在 action 中以 `add_background_action({"action": "...", "pid": dat.pid, ...})` 排入。函式裡用 `server.custom_abort(code, msg)` 拒絕時，`msg` 會成為紀錄的失敗原因；其他例外由 `run_background_action()` 存成錯誤紀錄（`tools.save_error_log()`），紀錄裡只寫 log id。出題者在題目管理的「背景操作紀錄」分頁看得到每次工作的完整 log。
 4. 前端在 `components/problem/` 對應分頁加入介面。
 
 ### 新增比賽功能（contest action）
@@ -216,7 +216,6 @@ flask db upgrade
 **尚未實作**
 
 - problem set、exam
-- 完整的背景動作 log、judge error log
 - 更好的編輯器（自動縮排）
 - Polygon 匯入的題敘與附加檔案
 - 標準化計時

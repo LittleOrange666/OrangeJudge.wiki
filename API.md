@@ -37,7 +37,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 {"status": "error", "error_code": 403, "description": "Login required"}
 ```
 
-  缺少參數時會額外帶 `missing` 欄位；500 錯誤會帶 `log_uid`，管理者可用 `GET /api/admin/log/<log_uid>` 查看。
+  缺少參數時會額外帶 `missing` 欄位；500 錯誤的 `description` 固定是 `500 Internal Server Error`（不含例外內容），另帶 `log_uid`，traceback 寫在 `data/logs/<log_uid>.log`，管理者可用 `GET /api/admin/log/<log_uid>` 查看，前端會把這個編號附在錯誤訊息後面。
 
 - 分頁端點接受 `page`（預設 1）與 `page_size`（預設 12，最大 30），回傳 `page`、`page_count`、`show_pages`、`data`。
 - 請求頻率受 `server.limits` 限制，超過回傳 429。
@@ -52,7 +52,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | POST | `/login` | 登入（`username`+`password`，或 `api-key`），建立 session | — |
 | DELETE | `/login` | 登出 | 登入 |
 | POST | `/submission` | 提交：`lang`、`code`、`pid`，選填 `cid`。`pid=test` 為自測，另帶 `input`。Output Only 題改為上傳 `outputs`（可重複，`output_<k>.txt` 或其 zip），不需 `lang`/`code` | 登入 |
-| GET | `/submission?submission_id=` | 提交詳細結果 | 本人/管理者 |
+| GET | `/submission?submission_id=` | 提交詳細結果；`je` 表示評測系統出錯（Judge Error），此時管理者另外會拿到 `log_uid` | 本人/管理者 |
 | GET | `/submission/wait?submission_id=` | SSE 串流，評測有進度時推送 `progress`，完成時推送 `completed`；閒置時每 5 秒送出 `: ping` 註解行；60 秒內未完成會送出 `info: timeout` 後結束（需重新連線）。每位使用者同時最多 3 條，超過回 429 | 本人/管理者 |
 | GET | `/status` | 解題動態，可篩選 `user`、`pid`、`result`、`lang`，分頁 | — |
 | POST | `/rejudge` | 重測：`idx`，比賽提交需帶 `cid` | 題目擁有者/比賽管理者/管理者 |
@@ -84,6 +84,8 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | GET | `/<pid>/inputs` | Output Only 題：下載所有輸入（`input_<k>.txt` 的 zip），比賽中帶 `cid` | — |
 | GET | `/<pid>/manage` | 題目完整管理資訊 | 擁有者/管理者 |
 | GET | `/<pid>/manage/preview?type=&name=` | 預覽/下載：`type` 為 `statement`、`public_file`、`file`、`testcases`、`testcases_gen` | 擁有者/管理者 |
+| GET | `/<pid>/actions` | 背景工作紀錄（新到舊）：`actions` 為 `{idx, action, completed, success}` 的清單 | 擁有者/管理者 |
+| GET | `/<pid>/actions/<idx>` | 單一背景工作與完整 `log`；失敗時 log 最後一行是 `failed: <原因>`，非預期例外只寫 `internal error (log id: ...)`，traceback 在錯誤紀錄裡；不存在回 404 | 擁有者/管理者 |
 
 ### 題目管理（`/api/problem/<pid>/manage`）
 

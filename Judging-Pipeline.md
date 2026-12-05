@@ -74,7 +74,7 @@
 9. **計分**：`avg` 群組取平均；每個群組 `gained_score × group.score / top_score` 加總為 `total_score`。`simple_result`：全部 OK 則 `AC`（或 `pretest passed`），否則為出現過的結果代碼以 `/` 串接 + 分數百分比。
 10. `save_result(True)`，`runner()` 再發佈 `completed`。
 
-任何未處理的例外都會被 `runner()` 捕捉：提交標記 `JE`，traceback 寫到 `data/logs/<log_uuid>.log`。
+任何未處理的例外都會被 `runner()` 捕捉：提交標記為已完成的 `JE`（`simple_result` 也是 JE，狀態頁看得到），traceback 寫到 `data/logs/<log_uuid>.log`，並推送 `completed` 讓等待中的前端停止等待。`GET /api/submission` 回傳 `je: true`，管理者另外拿到 `log_uid`，前端提交頁會顯示 Judge Error 提示與錯誤紀錄連結。
 
 ## run_test()（自測）
 

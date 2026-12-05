@@ -53,7 +53,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | DELETE | `/login` | 登出 | 登入 |
 | POST | `/submission` | 提交：`lang`、`code`、`pid`，選填 `cid`。`pid=test` 為自測，另帶 `input`。Output Only 題改為上傳 `outputs`（可重複，`output_<k>.txt` 或其 zip），不需 `lang`/`code` | 登入 |
 | GET | `/submission?submission_id=` | 提交詳細結果 | 本人/管理者 |
-| GET | `/submission/wait?submission_id=` | SSE 串流，評測有進度時推送 `progress`，完成時推送 `completed`；60 秒內未完成會送出 `info: timeout` 後結束（需重新連線）。每位使用者同時最多 3 條，超過回 429 | 本人/管理者 |
+| GET | `/submission/wait?submission_id=` | SSE 串流，評測有進度時推送 `progress`，完成時推送 `completed`；閒置時每 5 秒送出 `: ping` 註解行；60 秒內未完成會送出 `info: timeout` 後結束（需重新連線）。每位使用者同時最多 3 條，超過回 429 | 本人/管理者 |
 | GET | `/status` | 解題動態，可篩選 `user`、`pid`、`result`、`lang`，分頁 | — |
 | POST | `/rejudge` | 重測：`idx`，比賽提交需帶 `cid` | 題目擁有者/比賽管理者/管理者 |
 | POST | `/rejudge_all` | 批次重測：`pid`，選填 `cid`、`result`、`lang`、`user` | 同上 |

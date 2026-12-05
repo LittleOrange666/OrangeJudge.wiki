@@ -29,6 +29,11 @@ python3 OrangeJudgeLangs/python.py
 
 腳本會列出偵測到的版本，輸入要安裝的版本（逗號分隔）即可；重複執行會保留先前安裝的版本。一鍵安裝的 `install.py` 選單中也可以直接選擇 `install <語言>`。腳本需要 `requests`、`beautifulsoup4`、`tqdm`，`python.py` 與 `rust.py` 另外需要 docker。
 
+- 輸入也可以用管線餵入（例如 `printf '1\n' | python3 OrangeJudgeLangs/go.py`），builder 容器內的指令不需要 TTY；任何一步失敗都會直接中止，不會寫出指向不存在執行檔的 json。
+- `python.py` 會略過 python.org 上還沒有原始碼發行版的版本（只有 pre-release 的資料夾），並以 `make -j` 平行編譯。`littleorange666/builder` 內含 zlib / bz2 / lzma / sqlite3 的標頭檔，編出來的 CPython 才有這些模組（2026-12 前的 builder 映像沒有，用舊映像裝的 Python 需要重新安裝）。
+- 環境變數 `ORANGEJUDGE_BUILDER_IMAGE` 可改用其他 builder 映像（例如本機測試建置的版本）。
+- `python.py` 與 `rust.py` 在容器內以 root 建置，`langs/python`、`langs/rust` 的檔案屬於 root。
+
 ## 語言設定檔格式
 
 以 `langs/cpp.json` 為例：

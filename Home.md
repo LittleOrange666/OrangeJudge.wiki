@@ -38,7 +38,7 @@ cd OrangeJudgeDeployNew && pip3 install -r requirements.txt && python3 install.p
 | [評測流程實作](Judging-Pipeline) | 與評測伺服器的協定、沙盒權限、佇列、評分邏輯、進度推播 |
 | [資料模型與儲存](Data-Model) | 資料表、JSON 資料類別、`data/` 檔案配置 |
 | [前端結構](Frontend) | Vue 前端目錄、路由、API 呼叫方式、建置 |
-| [開發指引](Development-Guide) | 開發環境、新增功能的實作方式、遷移、發佈流程、已知問題 |
+| [開發指引](Development-Guide) | 開發環境、測試（單元、E2E）、新增功能的實作方式、遷移、發佈流程、已知問題 |
 
 ## 相關 Repo
 

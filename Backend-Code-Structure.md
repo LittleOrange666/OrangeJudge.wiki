@@ -55,6 +55,7 @@ routers/*  ──▶  submitting / problemsetting / contests / login
 | `judge.py` | 與 judge_server 的通訊：`call`（執行一般指令）、`run`（受限執行）、`interact_run`；`SandboxPath`、`SandboxUser`、`SeccompRule`；token 初始化 |
 | `executing.py` | `Environment`（一次評測用的沙盒資料夾）與 `Language`（讀取 `langs/*.json`、編譯、產生執行指令、基準量測）。全域 `langs: dict[branch, Language]` |
 | `tasks.py` | 評測佇列與評測主邏輯：`queue_receiver`、`runner`、`run_problem`、`run_test`、`rejudge` |
+| `scoring.py` | 結果判定與計分的純函式：checker / codechecker 結束碼換算、執行結果分類、互動題判定、子任務群組（依賴、跳過、`min`/`avg`）與總分 |
 | `submitting.py` | 建立提交（`submit`、`test_submit`） |
 | `problemsetting.py` | 出題：`Problem` context manager、所有出題 action、背景工作（建立版本、產生測資、匯入 Polygon）、題敘渲染、匯入匯出 |
 | `contests.py` | 比賽：建立、管理 action、存取權限檢查、狀態判斷、記分板資料、比賽時段 worker |

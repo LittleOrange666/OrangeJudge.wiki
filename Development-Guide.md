@@ -32,6 +32,51 @@ MYSQL_DB=orangejudge MYSQL_USER=orangejudgeuser MYSQL_PASSWORD=orangejudgepasswo
 - 開發時可在 `data/config.yaml` 把 `debug.single_secret` 設為 `true`，重啟後不用重新登入（**正式環境不要開**）。
 - 只需要評測伺服器時可用 `tools/prepare_judger.sh`（建置 OrangeJudge_Judger 並啟動 `docker-compose-judgeronly.yml`）。
 
+## 測試
+
+測試使用 pytest，只能在 Linux / WSL 執行。目錄在 `tests/`，已知但還沒修的問題以 `@pytest.mark.xfail(strict=True)` 標記，修好後要拿掉 xfail。
+
+### 單元與整合測試
+
+```bash
+tools/run_tests.sh
+```
+
+參數會轉給 pytest，例如 `tools/run_tests.sh tests/test_scoring.py -k dependency`。Windows 上：`wsl.exe -d Ubuntu -- bash /mnt/c/.../OrangeJudge/tools/run_tests.sh`。
+
+- venv 預設在 `~/.venvs/orangejudge`，缺套件時自動安裝 `tools/requirements-dev.txt`（不要把 venv 放在 repo 內）。
+- 不需要 Redis、judge_server 或網路：`tests/conftest.py` 在 session 開始時切到暫存工作目錄（modules 在 import 時就會讀寫 `data/`、`langs/`、`testlib/`），把 Redis 換成 fakeredis、SMTP 換成 stub，資料庫用 SQLite。
+- fixture：`app`、`users`（root / admin / maker / maker2 / user，各有 API key）、`api`（自動帶 `api-key` header 的 test client）、`unique`（產生不衝突的名稱）。rate limiter 在測試中關閉。
+- 比賽時間相關的測試用 `tests/test_contest_access.py` 的 `clock` fixture 凍結 `datas.datetime.now()`。
+- `tests/test_datas.py` 會檢查 migration 與模型一致（upgrade 後比對 metadata），改模型後記得建立 migration。
+- 改計分或結果判定時，一併修改 `modules/scoring.py` 與 `tests/test_scoring.py`。
+
+### 端對端測試（E2E）
+
+```bash
+tools/run_e2e.sh
+```
+
+需要 docker，約 2～3 分鐘；只跑 E2E 用 `tools/run_e2e.sh tests/e2e`。
+
+- 啟動 `docker-compose-e2e.yml`（compose 專案 `orangejudge-e2e`，不對外開 port，跑完會 `down -v`），裡面有一個全新的 judge_server，以及一個以 root 執行 pytest 的測試容器，兩者共用 sandbox volume。後端必須以 root 執行（沙盒靠 chown / chmod 隔離），所以 E2E 不直接在 WSL 用一般使用者跑。
+- 測試映像以 `orange_judge` 映像為底（`tests/e2e/Dockerfile` 的 `BASE_IMAGE`），只提供依賴套件，程式碼以唯讀方式掛進容器；`tools/requirements.txt` 有改時要換成新的底層映像。judge_server 的版本用 `JUDGE_SERVER_VERSION` 指定，預設值要和 `docker-compose.yml` 一致。
+- 題目透過 API 建立（`make_problem(testcases, general=..., files=..., setup=...)`：`files` 上傳私有檔，`setup` 依序送出 `/problem/<pid>/manage` 底下的設定請求），建立版本由真的背景 action runner 執行；提交用 `judge_code`（output-only 用 `judge_outputs`）送出後同步評測。
+- 涵蓋：各種結果（AC / WA / TLE / MLE / RE / RF / CE）、special checker、codechecker、runner、library、子任務、output-only、互動題（N = 1 與 communication）。
+- 測 CPU 時間的程式要用不經過系統呼叫的忙迴圈（例如輪詢 `CLOCK_MONOTONIC`），不要用 `clock()`：judge_server 只計 user time。
+
+**其他語言**（`tests/e2e/test_languages.py`，沒安裝時略過）：先以 OrangeJudgeLangs 把每個語言的最新版裝到 OneDrive 等同步資料夾以外的地方（約 3GB），再指定 `E2E_LANGS_DIR` 執行，judge_server 與測試容器都會掛這個資料夾到 `/langs`：
+
+```bash
+tools/setup_e2e_langs.sh
+```
+
+```bash
+E2E_LANGS_DIR=~/.cache/orangejudge-e2e/langs tools/run_e2e.sh
+```
+
+每個語言測 AC、CE、RE、TLE、MLE、建立子程序與寫檔（`runtime` seccomp 讓這些呼叫失敗，判為 RE），支援 runner 的語言（Go、Java）另測 runner。`setup_e2e_langs.sh` 可只裝部分語言，例如 `tools/setup_e2e_langs.sh go rust`；Python / Rust 的檔案屬於 root，刪除要透過容器（指令見腳本開頭註解）。
+
 ## 前端開發
 
 ```bash
@@ -126,6 +171,8 @@ flask db upgrade
 
 （`tools/set_env.sh` 可設定開發用 MySQL 的環境變數並開一個 shell。）
 
+注意：`orange_judge` 映像不包含 `migrations/`，正式部署啟動時只執行 `db.create_all()`（建立不存在的表，不修改既有欄位），所以 migration 不會套用到已存在的正式資料庫；需要修改既有欄位時，要另外處理正式環境的資料庫。
+
 ### 撰寫與資料庫互動的背景程式
 
 非 request context（背景執行緒、Process）中必須使用 `with datas.SessionContext():`，它會建立 session、結束時 commit（例外時 rollback）。`datas.add()` / `datas.delete()` 只能在 `SessionContext` 中使用。巢狀的 `SessionContext` 會共用同一個 session。
@@ -139,9 +186,10 @@ flask db upgrade
    ./build_release.ps1 <version>
    ```
 
-   會建置並推送 `littleorange666/orange_judge:<version>` 與 `latest`。
+   會建置一次映像並推送 `littleorange666/orange_judge:<version>`，再把同一個映像標為 `latest` 推送（兩個 tag 指向同一個 digest），任何一步失敗就中止。
 3. 前端：更新 `package.json` 的 version，執行 `./build_release.sh <version>`。
-4. 更新各 repo 的 `docker-compose.yml`（image tag 與 `ORANGEJUDGE_VERSION`），一鍵安裝的使用者可用 `update.py` 更新。
+4. 更新各 repo 的 `docker-compose.yml`（image tag 與 `ORANGEJUDGE_VERSION`，judge_server 的 tag 也一起），一鍵安裝的使用者可用 `update.py` 更新。
+5. 發佈前建議跑一次 `tools/run_tests.sh` 與 `tools/run_e2e.sh`（見 [測試](#測試)）。
 
 ## 已知問題與注意事項
 
@@ -151,7 +199,8 @@ flask db upgrade
 
 - 許多 Internal Server Error 沒有反饋給前端。
 - 建立版本時沒有檢查 checker 能否正確檢查測資。
-- 互動題的時間與空間計算未經充分驗證。
+- 互動題的時間與空間計算：E2E 已涵蓋 TLE、MLE 與 communication 的 CPU 時間總和，但記憶體只取各程式的最大值，尚未與 CMS 的行為詳細比對。
+- judge_server 的 `cpu_time` 只計 user time，大量系統呼叫的程式 CPU 時間會被低估（上游 QingdaoU Judger 的行為）。
 - 驗題時會在解題動態洩漏題目名稱；比賽結束後仍可提問。
 
 **安全性**
@@ -168,4 +217,4 @@ flask db upgrade
 - 更好的編輯器（自動縮排）
 - Polygon 匯入的題敘與附加檔案
 - 標準化計時
-- Two-steps、Output-only 題型、自訂 summary
+- Two-steps 題型、自訂 summary

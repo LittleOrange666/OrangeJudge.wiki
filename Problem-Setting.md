@@ -113,7 +113,14 @@ Checker 的結束碼決定結果：
 
 ### Interactor（互動題，CMS Communication）
 
-選擇 interactor 檔案並將題目類型設為「互動」後，題目變成互動題。interactor 以 `interactor <輸入檔> <輸出檔> ...` 執行，輸出檔之後再交給 checker 判定。interactor 以非 0 結束碼結束時判為 WA，並以 interactor 的 stderr 作為訊息。
+選擇 interactor 檔案並將題目類型設為「互動」後，題目變成互動題。interactor 以 `interactor <輸入檔> <輸出檔> ...` 執行，輸出檔之後再交給 checker 判定。結果依下列順序決定：
+
+1. 評測伺服器回報 interactor JE → JE。
+2. 使用者程式 TLE / MLE / OLE / RF → 以使用者程式的結果為準（程式被終止後 interactor 通常只是讀到 EOF 而失敗，不應蓋掉真正的原因）。
+3. interactor 逾時 → TLE（interactor 在等使用者程式，代表使用者程式不再回應）。
+4. interactor 以非 0 結束碼結束 → WA，以 interactor 的 stderr 作為訊息（使用者程式其他的失敗，例如 RE、broken pipe，通常是 interactor 先結束造成的，所以以 interactor 為準）。
+5. interactor 因 broken pipe（signal 13）結束 → WA（使用者程式太早結束）；因其他 signal 結束 → JE。
+6. 以上皆否 → 依使用者程式的執行結果判定，正常結束再交給 checker。
 
 **N = 1（預設）**：與以往相同（testlib 的 `registerInteraction` 可直接使用），使用者程式的 stdin/stdout 與 interactor 的 stdout/stdin 相連。
 
@@ -175,7 +182,7 @@ N = 1 時 interactor **不會**收到 FIFO 參數，而是直接用 stdin/stdout
 
 ### Codechecker
 
-在評測前檢查**原始碼**本身的程式（例如禁止使用某些函式）。呼叫方式為 `codechecker <原始碼路徑> <語言名稱>`，回傳規則與 checker 相同，結果會作為倍率乘到每筆測資的分數上；若 codechecker 判為 0 分，原本 OK 的測資也會變成 codechecker 的結果。
+在評測前檢查**原始碼**本身的程式（例如禁止使用某些函式）。呼叫方式為 `codechecker <原始碼路徑> <語言名稱>`，回傳規則與 checker 相同，結果會作為倍率乘到每筆測資的分數上；若 codechecker 判為 0 分，原本 OK 的測資也會變成 codechecker 的結果；若只給部分分數，原本 OK 的測資會變成 PARTIAL（提交結果顯示為 `PARTIAL <分數>%` 而不是 AC）。
 
 模式：
 

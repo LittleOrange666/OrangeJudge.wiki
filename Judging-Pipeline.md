@@ -1,6 +1,6 @@
 # 評測流程實作
 
-本頁說明後端如何把一筆提交變成結果，相關程式在 `modules/judge.py`、`modules/executing.py`、`modules/tasks.py`。
+本頁說明後端如何把一筆提交變成結果，相關程式在 `modules/judge.py`、`modules/executing.py`、`modules/tasks.py`。結果判定與計分規則集中在 `modules/scoring.py`（純函式，不碰沙盒、資料庫與 Flask），由 `tasks.run_problem()` 呼叫，單元測試在 `tests/test_scoring.py`。
 
 ## 與評測伺服器的通訊
 
@@ -65,9 +65,10 @@
    - 依賴群組得 0 分 → 本群組標記 SKIP；`min` 群組已經 0 分 → 跳過此筆。
    - `just_pretest` 且此筆非 pretest → 記為 PASS 並給滿分（不執行）。
    - Output Only 題：不執行程式，直接取提交的 `outputs/output_<k>.txt`（k = 序號 + 1）交給 checker；沒有該檔則判 WA。
-   - 執行受測程式（互動題用 `Environment.communicate_run`：N = 1 時走 `interact_run`，N > 1 時走 `communicate_run` 並合併結果：時間取所有程式 CPU 時間總和、記憶體取最大值，總和超過時限判 TLE），依結果判 JE / TLE / MLE / OLE（exit 153 或 signal 25） / RF（signal 31）/ RE。
-   - 正常結束時：時間 = `cpu_time − base_time`、記憶體 = `memory − base_memory`（KB），然後以 `judge` 身分執行 `checker <in> <out> <ans>`，依結束碼與 stderr 換算結果與分數（見 [出題指南](Problem-Setting#checker)）。
-   - 若 codechecker 分數未滿，測資分數按比例縮放。
+   - 執行受測程式（互動題用 `Environment.communicate_run`：N = 1 時走 `interact_run`，N > 1 時走 `communicate_run` 並合併結果：時間取所有程式 CPU 時間總和、記憶體取最大值，總和超過時限判 TLE），依結果判 JE / TLE / MLE / OLE（exit 153 或 signal 25） / RF（signal 31）/ RE（`scoring.run_verdict()`）。
+   - 互動題先以 `scoring.interactive_verdict()` 綜合使用者程式與 interactor 的結果：使用者程式的 TLE / MLE / OLE / RF 優先於 interactor 的判定，interactor 逾時判 TLE，其餘失敗以 interactor 為準（完整順序見 [出題指南](Problem-Setting#interactor互動題cms-communication)）。
+   - 正常結束時：時間 = `cpu_time − base_time`、記憶體 = `memory − base_memory`（KB），然後以 `judge` 身分執行 `checker <in> <out> <ans>`，依結束碼與 stderr 換算結果與分數（見 [出題指南](Problem-Setting#checker)）。judge_server 回報的 `cpu_time` 只包含 user time，不含 system time，大量系統呼叫的程式只會被 real time 上限擋下。
+   - 若 codechecker 分數未滿，測資分數按比例縮放（`scoring.apply_codechecker()`）；0 分時原本 OK 的測資改為 codechecker 的結果，部分分數時改為 PARTIAL。
    - 每筆的輸入、輸出、答案以截斷後的版本存到 `data/submissions/<id>/testcases/<i>.in/.out/.ans` 供結果頁顯示。
    - 每 `judge.save_period` 筆呼叫一次 `save_result(False)`：寫回資料庫並在 Redis 發佈進度。
 9. **計分**：`avg` 群組取平均；每個群組 `gained_score × group.score / top_score` 加總為 `total_score`。`simple_result`：全部 OK 則 `AC`（或 `pretest passed`），否則為出現過的結果代碼以 `/` 串接 + 分數百分比。

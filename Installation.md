@@ -104,6 +104,8 @@ python3 update.py
 
 > **Redis 版本**：`update.py` 只會更新 OrangeJudge 自己的三個映像檔。舊的 compose 檔若還是 `redis:4.0-alpine`，搭配新版後端（redis-py 8 以上預設使用 RESP3）會出現 `unknown command 'HELLO'` 錯誤，請手動把 `judge_redis` 的 image 改成 `redis:8.8-alpine`（或 7.2 以上的版本）。新版 Redis 可以直接讀取舊的 `data/redis` 資料。
 
+> **語言資料夾的 healthcheck**：`judge_server` 與 `judge_backend` 的 healthcheck 除了 HTTP 回應，也要求掛進去的 langs 資料夾（`/langs`、`/app/langs`）裡至少有一個 `*.json`。Docker Desktop + WSL 在 WSL 重啟後，可能讓執行中的容器看到空的 bind mount，這時 C/C++（內建在 judge_server 映像）還能評測，但 `langs/` 裡的語言（Python、PyPy、Java…）都會 JE。容器變成 unhealthy 時，用 `docker compose up -d --force-recreate judge_server judge_backend` 重建即可。`update.py` 不會改寫 `docker-compose.yml`，舊安裝要手動把這兩個 healthcheck 換成 repo 中的新版。
+
 ## 方法二：手動安裝
 
 1. 安裝 docker 與 docker compose。

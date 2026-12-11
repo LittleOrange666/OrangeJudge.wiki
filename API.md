@@ -20,7 +20,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 
 部分端點允許匿名存取（例如公開題目列表），此時不帶 key 也可以。
 
-> CSRF：預設設定 `debug.disable_csrf: true`，API 不檢查 CSRF。若開啟，非 GET 請求需在 form 帶 `csrf_token` 或 header 帶 `x-csrf-token`。
+> 錯誤回應一律是 JSON：`{"status": "error", "error_code": <HTTP 狀態碼>, "description": "..."}`（500 另有 `log_uid`）。
 
 ## 請求與回應格式
 

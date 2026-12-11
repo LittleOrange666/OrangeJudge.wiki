@@ -54,7 +54,6 @@
 
 | 欄位 | 預設值 | 說明 |
 |---|---|---|
-| `disable_csrf` | `true` | 關閉 CSRF 保護（新版前端走 API，需保持關閉或改送 `x-csrf-token` header） |
 | `single_secret` | `false` | 使用寫死在程式中的 SECRET_KEY（**僅限開發**，正式環境請用 `FLASK_SECRET_KEY` 環境變數） |
 
 ### `account`：帳號系統設定
@@ -73,7 +72,6 @@
 account:
   signup: false
 debug:
-  disable_csrf: true
   single_secret: false
 judge:
   file_size: 100

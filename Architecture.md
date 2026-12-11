@@ -6,7 +6,7 @@
 
 | Repo | 內容 | 發佈的映像檔 |
 |---|---|---|
-| [OrangeJudge](https://github.com/LittleOrange666/OrangeJudge) | 後端（Flask），含 API、舊版 Jinja 網頁、評測排程、出題與比賽邏輯 | `littleorange666/orange_judge` |
+| [OrangeJudge](https://github.com/LittleOrange666/OrangeJudge) | 後端（Flask），提供 API、評測排程、出題與比賽邏輯（沒有內建網頁） | `littleorange666/orange_judge` |
 | [OrangeJudgeFrontend](https://github.com/LittleOrange666/OrangeJudgeFrontend) | 新版前端（Vue 3 + TypeScript + Bootstrap），以 nginx 提供並反向代理 API | `littleorange666/judge_frontend` |
 | [OrangeJudge_Judger](https://github.com/LittleOrange666/OrangeJudge_Judger) | 沙盒評測伺服器，提供 HTTP 介面執行指令/程式 | `littleorange666/judge_server` |
 | [OrangeJudgeLangs](https://github.com/LittleOrange666/OrangeJudgeLangs) | 語言設定檔與語言安裝腳本 | `littleorange666/builder`（編譯語言用） |
@@ -25,7 +25,7 @@
                                       ▼
         ┌──────────────────────────────────────────┐
         │ judge_backend (gunicorn + Flask)          │
-        │  ├ API / 舊網頁 (gunicorn workers)         │
+        │  ├ API (gunicorn workers)                  │
         │  ├ 評測佇列執行緒 + ThreadPoolExecutor     │──HTTP──▶ judge_server :8000
         │  ├ 出題背景工作 (獨立 Process)             │         (沙盒，執行使用者程式)
         │  └ 比賽狀態 worker (獨立 Process)          │

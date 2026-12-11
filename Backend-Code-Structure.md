@@ -9,11 +9,8 @@ OrangeJudge/
 ├── main.py                  # 進入點：初始化各模組並啟動 gunicorn
 ├── modules/                 # 後端主程式
 │   ├── routers/             # HTTP 路由
-│   │   ├── api/             # REST API（Flask-RESTX，前綴 /api）
-│   │   └── *.py             # 舊版 Jinja 網頁路由
+│   │   └── api/             # REST API（Flask-RESTX，前綴 /api）；後端只提供 API，介面是 Vue 前端
 │   └── *.py                 # 核心邏輯
-├── templates/               # 舊版網頁 Jinja 模板
-├── static/                  # 舊版網頁靜態檔
 ├── langs/                   # 預設語言設定（Docker 映像檔內建；部署時會被 ./langs 掛載覆蓋）
 ├── judge/                   # 舊的各語言 base 檔（歷史遺留）
 ├── testlib/                 # git submodule：MikeMirzayanov/testlib（checker、testlib.h）
@@ -30,7 +27,7 @@ OrangeJudge/
 模組之間的大致依賴方向（上層依賴下層）：
 
 ```
-routers/*  ──▶  submitting / problemsetting / contests / login
+routers/api/*  ──▶  submitting / problemsetting / contests / login
                      │
                      ▼
                tasks（評測排程）
@@ -46,7 +43,7 @@ routers/*  ──▶  submitting / problemsetting / contests / login
 
 | 模組 | 職責 |
 |---|---|
-| `server.py` | 建立 Flask `app`；設定 SECRET_KEY、Redis session、CSRF、Limiter；錯誤處理器（500 會把 traceback 寫到 `data/logs/<uid>.log`）；`custom_abort()` |
+| `server.py` | 建立 Flask `app`；設定 SECRET_KEY、Redis session、Limiter；`GET /` 健康檢查；錯誤處理器（一律回 JSON `{status, error_code, description}`，500 會把 traceback 寫到 `data/logs/<uid>.log` 並回傳 `log_uid`）；`custom_abort()` |
 | `config.py` | 讀寫 `data/config.yaml`。以 dataclass 定義設定項目（`ConfigProperty` 帶中文名稱與型別資訊供管理頁面產生表單），並匯出 `config.smtp` / `server` / `judge` / `debug` / `account` |
 | `constants.py` | 路徑常數（`data/`、`problems/` 等）、結果代碼表、checker 結束碼對應、正規表達式、`judger_url` |
 | `objs.py` | 所有存放在 JSON 欄位中的資料類別（`ProblemInfo`、`ContestData`、`SubmissionResult`…）與 Enum（`TaskResult`、`Permission`…）。`DataMeta` metaclass 讓 dataclass 能從 dict 自動還原巢狀物件與 Enum |
@@ -97,9 +94,9 @@ routers/*  ──▶  submitting / problemsetting / contests / login
 
 端點一覽見 [API 使用說明](API)。
 
-### 舊版網頁路由
+### 沒有內建網頁
 
-`routers/general.py`、`login.py`、`problemsetting.py`、`contests.py`、`admin.py` 是以 Jinja 模板（`templates/`）渲染的舊版介面（`/problems`、`/problemsetting/<pid>`、`/contest/<cid>`、`/admin` 等）。新版前端不使用它們，但部分管理功能（修改使用者權限、批次建立帳號）目前仍只存在於舊版 `/admin`。`render_problem()` 也被 `problemsetting.preview()` 共用。
+v1.16 起移除了舊版 Jinja 網頁（`routers/*.py`、`templates/`、`static/`），後端只提供 `/api`，介面一律由 [OrangeJudgeFrontend](https://github.com/LittleOrange666/OrangeJudgeFrontend)（Vue）提供。`/api` 以外的路徑除了 `GET /`（健康檢查，舊安裝的 compose healthcheck 會打它）都回 JSON 404。管理功能的邏輯在 `modules/admin.py`。題敘中的圖片與附件連結指向 `/api/problem/<pid>/file/<name>`；v1.16 前產生的題敘仍是 `/problem_file/<pid>/<name>`，由前端在顯示時改寫。
 
 ## 其他資料夾
 

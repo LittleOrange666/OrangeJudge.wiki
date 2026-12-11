@@ -11,7 +11,7 @@ OrangeJudge 以 Docker 映像檔發佈，建議透過 docker compose 部署。�
 | 服務 | 映像檔 | 說明 | 預設對外連接埠 |
 |---|---|---|---|
 | `judge_frontend` | `littleorange666/judge_frontend` | Vue 前端 + nginx，並把 `/api/`、`/swaggerui/` 反向代理到後端 | `8080 → 80` |
-| `judge_backend` | `littleorange666/orange_judge` | Flask 後端（gunicorn），提供 API 與舊版網頁 | `8080`（有前端時通常映射為 `8081`） |
+| `judge_backend` | `littleorange666/orange_judge` | Flask 後端（gunicorn），只提供 API | `8080`（有前端時通常映射為 `8081`） |
 | `judge_server` | `littleorange666/judge_server` | 沙盒評測伺服器（[OrangeJudge_Judger](https://github.com/LittleOrange666/OrangeJudge_Judger)） | `9132 → 8000`（測試用，可關閉） |
 | `judge_mariadb` | `mariadb:11.8` | 資料庫 | `3306`（管理用，可關閉） |
 | `judge_redis` | `redis:8.8-alpine` | Session、頻率限制、提交進度推播 | 不對外 |
@@ -26,7 +26,7 @@ OrangeJudge 以 Docker 映像檔發佈，建議透過 docker compose 部署。�
 
 ## 方法一：一鍵安裝（推薦）
 
-使用 [OrangeJudgeDeployNew](https://github.com/LittleOrange666/OrangeJudgeDeployNew)。它使用新版的 [OrangeJudgeFrontend](https://github.com/LittleOrange666/OrangeJudgeFrontend) 取代後端內建的舊網頁。
+使用 [OrangeJudgeDeployNew](https://github.com/LittleOrange666/OrangeJudgeDeployNew)。它使用 [OrangeJudgeFrontend](https://github.com/LittleOrange666/OrangeJudgeFrontend) 作為網頁介面（v1.16 起後端已沒有內建網頁）。
 
 ```bash
 git clone https://github.com/LittleOrange666/OrangeJudgeDeployNew.git
@@ -108,8 +108,7 @@ python3 update.py
 
 1. 安裝 docker 與 docker compose。
 2. 下載 compose 檔：
-   - 含新版前端：<https://raw.githubusercontent.com/LittleOrange666/OrangeJudgeFrontend/refs/heads/main/docker-compose.yml>
-   - 僅後端（使用舊版內建網頁）：<https://raw.githubusercontent.com/LittleOrange666/OrangeJudge/refs/heads/main/docker-compose.yml>
+   - <https://raw.githubusercontent.com/LittleOrange666/OrangeJudgeFrontend/refs/heads/main/docker-compose.yml>（OrangeJudge repo 的 `docker-compose.yml` 內容相同，也含前端）
 3. 準備 `./langs` 資料夾（可直接 clone OrangeJudgeLangs 後複製其 `langs/`）。
 4. **修改 compose 檔中的預設密碼**（`MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD`，`judge_backend` 的 `MYSQL_PASSWORD` 要一致），並設定固定的 token 與 secret（見下方）。
 5. 啟動：

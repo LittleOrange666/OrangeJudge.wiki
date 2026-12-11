@@ -13,7 +13,7 @@ src/
 │   └── routes.ts        # 所有頁面路由
 ├── views/               # 頁面（每個路由一個）
 ├── components/          # 子元件，依功能分資料夾
-│   ├── admin/           # 管理頁分頁：UsersTab、ConfigTab、MakeUsersTab（尚未實作）
+│   ├── admin/           # 管理頁分頁：UsersTab、ConfigTab、MakeUsersTab
 │   ├── contest/         # 比賽頁分頁：IndexTab、StatusTab、StandingTab、EditTab、ParticipantTab
 │   ├── problem/         # 題目管理分頁：GeneralInfo、Languages、Statement、StatementPreview、Files、Judge、Tests、Versions、Import
 │   ├── settings/        # 個人設定分頁：Profile、Password、Api
@@ -42,12 +42,15 @@ src/
 | `/` | IndexView | 首頁 |
 | `/about` | AboutView | 評測環境說明（語言、編譯指令） |
 | `/login`、`/signup` | LoginView、SignupView | |
+| `/forget_password` | ForgetPasswordView | 以 email 驗證碼重設密碼（需啟用 SMTP） |
+| `/user/:username` | UserView | 使用者頁面 |
 | `/test` | TestView | 自測 |
 | `/status` | StatusView | 解題動態 |
 | `/problems`、`/problem/:pid` | ProblemsView、ProblemView | 題目列表與題目 |
 | `/problem_sets`、`/problem_set/:set_id` | ProblemSetsView、ProblemSetView | 題單列表與題單（管理者可在頁面上新增、編輯、刪除，表單是 `components/ProblemSetForm.vue`） |
 | `/submission/:sub_id` | SubmissionView | 提交結果（SSE 更新） |
 | `/contests`、`/contest/:cid` | ContestsView、ContestView | 比賽 |
+| `/virtual_register/:cid` | VirtualRegisterView | 模擬競賽報名（選開始時間） |
 | `/contest/:cid/problem/:pid` | ContestProblemView | 比賽題目 |
 | `/settings`、`/preferences` | SettingsView、PreferencesView | 帳號設定、偏好設定 |
 | `/admin` | AdminView | 管理（root） |
@@ -68,6 +71,7 @@ await api.put("/problem/" + pid + "/manage/general", {...}); // 自動轉成 For
 - Base URL 固定為 `/api`，由 nginx（正式）或 devServer proxy（開發）轉到後端。
 - 成功時回傳 `response.data.data`；失敗時拋出 `ApiError`（含後端的 `description`）。
 - 需要原始回應（例如下載檔案、預覽 HTML）時直接用 `axios`。
+- 題敘 HTML 一律經過 `utils/sanitize.ts` 的 `sanitizeStatement(html, cid?)`：DOMPurify 清理、保留 MathJax 的 `<script type="math/tex">`，並把題目檔案連結（`/api/problem/<pid>/file/<name>`，以及 v1.16 前題敘中的舊 `/problem_file/<pid>/<name>`）統一成 API 路徑，比賽中再加上 `?cid=`。
 - 分頁列表用 `usePage<T>(path, args)`，回傳 `contents`、`loading`、`refresh` 等。
 
 ## 建置與部署

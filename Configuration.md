@@ -7,7 +7,7 @@
 - 直接編輯 `data/config.yaml`
 - 以 **root** 帳號登入，到「管理 → 設置」頁面修改（對應 API `PUT /api/admin/config`）
 
-**兩種方式都要重啟後端才會生效。** 管理頁面上有「關閉伺服器」按鈕（`POST /api/admin/stop`），在 compose 中搭配 `restart: on-failure`/`always` 即可達到重啟效果。
+**兩種方式都要重啟後端才會生效。** 管理頁面上有「關閉伺服器」按鈕（`POST /api/admin/stop`），在 compose 中搭配 `restart: unless-stopped` 即可達到重啟效果。
 
 ## 設定項目
 

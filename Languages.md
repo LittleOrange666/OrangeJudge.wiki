@@ -8,7 +8,7 @@ OrangeJudge 支援的程式語言完全由 `langs/` 資料夾決定。這個資�
 
 [OrangeJudgeLangs](https://github.com/LittleOrange666/OrangeJudgeLangs) 提供：
 
-- `langs/`：預設語言設定（C99/C11/C17、C++11/14/17/20、PlainText），使用評測伺服器映像檔內建的 gcc/g++
+- `langs/`：預設語言設定（C99/C11/C17/C23/C2y、C++11/14/17/20/23/26、PlainText），使用評測伺服器映像檔內建的 gcc/g++（judge_server 1.7.0 起為 ubuntu:26.04 的 GCC 15）。C2y、C++26 標準尚未定案，在關於頁面標示為實驗性
 - 安裝腳本：在 `littleorange666/builder` 容器內下載並編譯語言環境，輸出到 `./langs/<語言>/`，並產生對應的 json
 
 | 腳本 | 語言 | 來源 |
@@ -33,6 +33,8 @@ python3 OrangeJudgeLangs/python.py
 - `python.py` 會略過 python.org 上還沒有原始碼發行版的版本（只有 pre-release 的資料夾），並以 `make -j` 平行編譯。`littleorange666/builder` 內含 zlib / bz2 / lzma / sqlite3 的標頭檔，編出來的 CPython 才有這些模組（2026-12 前的 builder 映像沒有，用舊映像裝的 Python 需要重新安裝）。
 - 環境變數 `ORANGEJUDGE_BUILDER_IMAGE` 可改用其他 builder 映像（例如本機測試建置的版本）。
 - `python.py` 與 `rust.py` 在容器內以 root 建置，`langs/python`、`langs/rust` 的檔案屬於 root。
+- `rust.py` 安裝的每個版本都有 `Rust<版本>`（2021 edition）；1.85 以上另外有 `Rust<版本>-2024`（2024 edition）。舊版安裝的 branch 會自動補上 `"edition": "2021"`。
+- judge_server 1.7.0 起以 ubuntu:26.04 為基底（glibc 2.43）。langs 要用同一版的 `littleorange666/builder`（OrangeJudgeLangs 的 `Dockerfile`）重新安裝；用 22.04 builder 裝的語言多半還能跑，但不保證。
 
 ## 語言設定檔格式
 
@@ -70,6 +72,8 @@ python3 OrangeJudgeLangs/python.py
 | `seccomp_rule` | 選填 | `c_cpp`、`c_cpp_file_io`、`general`（預設）、`golang`、`node`、`runtime`、`none`。`runtime` 允許多執行緒，但建立子程序、執行其他程式、socket、寫檔、對其他程序送 signal 都會回傳錯誤，OrangeJudgeLangs 安裝的語言都使用它；`golang`、`node` 擋不住經由 `clone3` 建立的子程序，不建議再使用 |
 | `base_name` | 選填 | 量測基準用程式的檔名樣板，預設為 `base_<json 檔名>` |
 | `executables` | 選填 | 此語言用到的執行檔路徑（供評測伺服器使用） |
+| `info` | 選填 | 關於頁面「工具鏈資訊」顯示的靜態資訊，`{"鍵": "值"}`；branch 內也可以放 `info` 覆蓋或補充。值可以用 branch 參數（如 `{arg}`）。前端會翻譯已知的鍵：`compiler`、`stdlib`、`implementation`、`vendor`、`runtime`、`build`、`edition`、`status`、`jvm_flags`、`tsc_flags`；值為 `experimental` 時顯示為「實驗性」 |
+| `version_cmd` | 選填 | 印出工具鏈版本的指令（可用 branch 參數）。後端啟動時在 judge_server 以 root 執行一次（相同指令的 branch 共用結果，逾時 10 秒），stdout（空的話取 stderr）的第一行是版本、全部輸出是完整版本資訊，由 `/api/judge_info` 的 `version`、`version_detail` 回傳 |
 | `memory_limit_check_only` | 選填 | 設為 `true` 時不以 `RLIMIT_AS`（2 × 記憶體限制）限制位址空間，改為比較實際使用量（RSS），位址空間上限放寬為 2 × 記憶體限制 + 4GB。Go、Node.js、JVM 等啟動時會預留大量虛擬記憶體的執行環境需要開啟 |
 
 ## 基準資源量測

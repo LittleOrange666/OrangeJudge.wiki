@@ -57,7 +57,7 @@ curl -H "api-key: <你的 key>" http://localhost:8080/api/accounts/settings
 | GET | `/status` | 解題動態，可篩選 `user`、`pid`、`result`、`lang`，分頁 | — |
 | POST | `/rejudge` | 重測：`idx`，比賽提交需帶 `cid` | 題目擁有者/比賽管理者/管理者 |
 | POST | `/rejudge_all` | 批次重測：`pid`，選填 `cid`、`result`、`lang`、`user` | 同上 |
-| GET | `/judge_info` | 可用語言、範例編譯/執行指令 | — |
+| GET | `/judge_info` | 可用語言、範例編譯/執行指令、工具鏈資訊（`language`、`version`、`version_detail`、`toolchain`） | — |
 | GET | `/server_info` | 站名、版本、是否需要 email 驗證 | — |
 
 ### 帳號（`/api/accounts`）
